@@ -113,6 +113,11 @@ export class LeaveRequestService {
         lock: { mode: 'pessimistic_write' },
       });
 
+      if (!employee) {
+        await queryRunner.rollbackTransaction();
+        throw new Error('Employee not found');
+      }
+
       if (leaveRequest.leaveType === LeaveType.ANNUAL) {
         if (leaveRequest.daysRequested > employee.annualLeaveBalance) {
           await queryRunner.rollbackTransaction();

@@ -97,24 +97,25 @@ describe('LeaveRequestService', () => {
       jest.spyOn(employeeService, 'getEmployee').mockResolvedValue(mockEmployee as any);
       jest.spyOn(leaveRequestRepository, 'find').mockResolvedValue([]);
 
-      const createSpy = jest.spyOn(leaveRequestRepository, 'create').mockReturnValue({
+      const mockLeaveRequest = {
         id: '1',
         tenantId,
         employeeId,
         leaveType: LeaveType.ANNUAL,
-        startDate: '2025-12-01',
-        endDate: '2025-12-05',
+        startDate: '2027-12-01',
+        endDate: '2027-12-05',
         daysRequested: 5,
         status: LeaveStatus.PENDING,
-      } as any);
+      };
 
-      jest.spyOn(leaveRequestRepository, 'save').mockResolvedValue(createSpy.mock.results[0].value);
+      jest.spyOn(leaveRequestRepository, 'create').mockReturnValue(mockLeaveRequest as any);
+      jest.spyOn(leaveRequestRepository, 'save').mockResolvedValue(mockLeaveRequest as any);
 
       const result = await service.submitLeaveRequest(tenantId, {
         employeeId,
         leaveType: LeaveType.ANNUAL,
-        startDate: '2025-12-01',
-        endDate: '2025-12-05',
+        startDate: '2027-12-01',
+        endDate: '2027-12-05',
       });
 
       expect(result.status).toBe(LeaveStatus.PENDING);
@@ -131,13 +132,14 @@ describe('LeaveRequestService', () => {
       };
 
       jest.spyOn(employeeService, 'getEmployee').mockResolvedValue(mockEmployee as any);
+      jest.spyOn(leaveRequestRepository, 'find').mockResolvedValue([]);
 
       await expect(
         service.submitLeaveRequest(tenantId, {
           employeeId,
           leaveType: LeaveType.ANNUAL,
-          startDate: '2025-12-01',
-          endDate: '2025-12-10',
+          startDate: '2027-12-01',
+          endDate: '2027-12-10',
         }),
       ).rejects.toThrow(InsufficientLeaveBalanceException);
     });
@@ -156,8 +158,8 @@ describe('LeaveRequestService', () => {
         service.submitLeaveRequest(tenantId, {
           employeeId,
           leaveType: LeaveType.ANNUAL,
-          startDate: '2025-12-10',
-          endDate: '2025-12-01',
+          startDate: '2027-12-10',
+          endDate: '2027-12-01',
         }),
       ).rejects.toThrow(InvalidLeaveRangeException);
     });
@@ -176,8 +178,8 @@ describe('LeaveRequestService', () => {
         service.submitLeaveRequest(tenantId, {
           employeeId,
           leaveType: LeaveType.SICK,
-          startDate: '2025-12-01',
-          endDate: '2025-12-05',
+          startDate: '2027-12-01',
+          endDate: '2027-12-05',
         }),
       ).rejects.toThrow(InvalidReasonException);
     });
@@ -194,8 +196,8 @@ describe('LeaveRequestService', () => {
         id: '1',
         tenantId,
         employeeId,
-        startDate: '2025-12-05',
-        endDate: '2025-12-10',
+        startDate: '2027-12-05',
+        endDate: '2027-12-10',
         status: LeaveStatus.APPROVED,
       };
 
@@ -206,8 +208,8 @@ describe('LeaveRequestService', () => {
         service.submitLeaveRequest(tenantId, {
           employeeId,
           leaveType: LeaveType.ANNUAL,
-          startDate: '2025-12-01',
-          endDate: '2025-12-07',
+          startDate: '2027-12-01',
+          endDate: '2027-12-07',
         }),
       ).rejects.toThrow(OverlappingLeaveException);
     });
@@ -288,7 +290,7 @@ describe('LeaveRequestService', () => {
         employeeId,
         leaveType: LeaveType.ANNUAL,
         daysRequested: 5,
-        status: LeaveStatus.APPROVED,
+        status: LeaveStatus.PENDING,
         approvalIdempotencyKey: idempotencyKey,
       };
 
