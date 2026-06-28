@@ -5,7 +5,7 @@ import {
   Body,
   Param,
   Query,
-  Header,
+  Headers,
   HttpCode,
   HttpStatus,
   UseFilters,
@@ -30,7 +30,7 @@ export class LeaveRequestController {
   @HttpCode(HttpStatus.CREATED)
   async submitLeaveRequest(
     @Body() dto: SubmitLeaveRequestDto,
-    @Header('X-TenantId') tenantId: string = 'tenant-001',
+    @Headers('x-tenantid') tenantId: string = 'tenant-001',
   ): Promise<LeaveRequestResponseDto> {
     this.validateSickLeaveReason(dto.leaveType, dto.startDate, dto.endDate, dto.reason);
 
@@ -46,8 +46,8 @@ export class LeaveRequestController {
   @HttpCode(HttpStatus.OK)
   async approveLeaveRequest(
     @Param('id') leaveRequestId: string,
-    @Header('X-Approver-Id') approverId: string,
-    @Header('X-TenantId') tenantId: string = 'tenant-001',
+    @Headers('x-approver-id') approverId: string,
+    @Headers('x-tenantid') tenantId: string = 'tenant-001',
   ): Promise<LeaveRequestResponseDto> {
     const leaveRequest = await this.leaveRequestService.approveLeaveRequest(
       tenantId,
@@ -63,8 +63,8 @@ export class LeaveRequestController {
   async rejectLeaveRequest(
     @Param('id') leaveRequestId: string,
     @Body() dto: RejectLeaveRequestDto,
-    @Header('X-TenantId') tenantId: string = 'tenant-001',
-    @Header('X-Rejector-Id') rejectorId: string = 'admin-001',
+    @Headers('x-tenantid') tenantId: string = 'tenant-001',
+    @Headers('x-rejector-id') rejectorId: string = 'admin-001',
   ): Promise<LeaveRequestResponseDto> {
     const leaveRequest = await this.leaveRequestService.rejectLeaveRequest(
       tenantId,
@@ -79,7 +79,7 @@ export class LeaveRequestController {
   @Get()
   async listLeaveRequests(
     @Query() query: ListLeaveRequestsQueryDto,
-    @Header('X-TenantId') tenantId: string = 'tenant-001',
+    @Headers('x-tenantid') tenantId: string = 'tenant-001',
   ): Promise<LeaveRequestResponseDto[]> {
     const leaveRequests = await this.leaveRequestService.listLeaveRequests(
       tenantId,
@@ -92,7 +92,7 @@ export class LeaveRequestController {
   @Get(':id')
   async getLeaveRequest(
     @Param('id') leaveRequestId: string,
-    @Header('X-TenantId') tenantId: string = 'tenant-001',
+    @Headers('x-tenantid') tenantId: string = 'tenant-001',
   ): Promise<LeaveRequestResponseDto> {
     const leaveRequest = await this.leaveRequestService.getLeaveRequest(
       tenantId,
